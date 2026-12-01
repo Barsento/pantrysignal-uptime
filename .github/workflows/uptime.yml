@@ -1,0 +1,19 @@
+# Fails (GitHub emails the repo owner) when https://getpantrysignal.com/healthz stops answering.
+name: uptime
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  healthz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: GET /healthz (3 tries, 30 s apart)
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 20 https://getpantrysignal.com/healthz; then echo; exit 0; fi
+            echo "try $i failed"; [ "$i" -lt 3 ] && sleep 30
+          done
+          exit 1
